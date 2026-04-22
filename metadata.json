@@ -1,0 +1,6 @@
+{
+  "name": "Attendly: Sheet-Powered Attendance",
+  "description": "Mobile-first attendance system with live camera, GPS tracking, and a comprehensive admin dashboard powered by Google Sheets.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": []
+}
