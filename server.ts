@@ -54,16 +54,16 @@ app.post("/api/auth/login", async (req, res) => {
 });
 
 app.post("/api/attendance/mark", authenticate, async (req: any, res) => {
-  const { latitude, longitude, photo, timestamp } = req.body;
+  const { latitude, longitude, photo, timestamp, type, locationName } = req.body;
   const userId = req.user.userId || "GUEST";
 
-  console.log(`Attendance marked for ${userId} at ${latitude}, ${longitude}`);
+  console.log(`Attendance marked for ${userId} at ${latitude}, ${longitude} (${type})`);
 
   if (GOOGLE_SCRIPT_URL) {
     try {
       await axios.post(GOOGLE_SCRIPT_URL, {
         action: 'MARK_ATTENDANCE',
-        payload: { userId, latitude, longitude, photoUrl: photo, timestamp }
+        payload: { userId, latitude, longitude, photoUrl: photo, timestamp, type, locationName }
       });
     } catch (e) {
       console.error("Failed to sync with Google Sheets", e);

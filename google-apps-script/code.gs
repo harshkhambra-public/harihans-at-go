@@ -4,7 +4,7 @@
  * 
  * Target Sheets:
  * - "Users": [id, name, email, password_hash, role, created_at]
- * - "Attendance": [id, userId, timestamp, latitude, longitude, photo_url, status]
+ * - "Attendance": [id, userId, timestamp, latitude, longitude, photo_url, status, type, location_name]
  * - "Billing": [id, userId, amount, date, status, details]
  */
 
@@ -39,7 +39,9 @@ function markAttendance(payload) {
     payload.latitude,
     payload.longitude,
     payload.photoUrl,
-    payload.status || 'On-Time'
+    payload.status || 'On-Time',
+    payload.type || 'IN',
+    payload.locationName || 'N/A'
   ]);
   return response({ status: 'success', id: id });
 }

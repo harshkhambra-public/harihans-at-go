@@ -12,6 +12,7 @@ import Logs from './pages/admin/Logs';
 import Users from './pages/admin/Users';
 import Attendance from './pages/user/Attendance';
 import History from './pages/user/History';
+import Salary from './pages/user/Salary';
 import Navbar from './components/Navbar';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode; role?: string }> = ({ children, role }) => {
@@ -42,6 +43,7 @@ function AppContent() {
           {/* User Routes */}
           <Route path="/attendance" element={<ProtectedRoute role="user"><Attendance /></ProtectedRoute>} />
           <Route path="/history" element={<ProtectedRoute role="user"><History /></ProtectedRoute>} />
+          <Route path="/salary" element={<ProtectedRoute role="user"><Salary /></ProtectedRoute>} />
           
           {/* Redirects */}
           <Route path="/" element={<Navigate to={user ? (user.role === 'admin' ? '/admin' : '/attendance') : '/login'} />} />

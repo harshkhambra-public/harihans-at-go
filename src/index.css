@@ -32,6 +32,78 @@
   @apply px-2 py-1 bg-red-100 text-red-700 rounded-full text-[10px] font-bold uppercase tracking-wider;
 }
 
+/* Calendar Custom Styles */
+.attendance-calendar {
+  @apply w-full border-none font-sans;
+  width: 100% !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.attendance-calendar .react-calendar__navigation {
+  @apply mb-6 gap-2 flex justify-between;
+  margin-bottom: 1.5rem !important;
+  display: flex !important;
+}
+
+.attendance-calendar .react-calendar__navigation button {
+  @apply min-w-[44px] h-10 bg-white border border-slate-200 rounded-xl text-slate-600 font-bold text-xs uppercase tracking-widest hover:bg-slate-50 transition-colors;
+  min-width: 44px !important;
+  height: 2.5rem !important;
+}
+
+.attendance-calendar .react-calendar__month-view__weekdays {
+  @apply text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-4;
+  margin-bottom: 1rem !important;
+}
+
+.attendance-calendar .react-calendar__month-view__weekdays__weekday {
+  @apply p-0 flex justify-center;
+  padding: 0 !important;
+  display: flex !important;
+}
+
+.attendance-calendar .react-calendar__tile {
+  @apply aspect-square rounded-2xl flex flex-col items-center justify-center relative transition-all py-3;
+  padding-top: 1rem !important;
+  padding-bottom: 1rem !important;
+  min-height: 52px !important;
+  background: none !important;
+}
+
+.attendance-calendar .react-calendar__tile:hover {
+  @apply bg-slate-100/50;
+}
+
+.attendance-calendar .react-calendar__tile--now {
+  @apply bg-blue-50/50 text-blue-600 font-bold border border-blue-100;
+}
+
+.attendance-calendar .react-calendar__tile--active {
+  @apply bg-blue-600;
+  background: #2563eb !important;
+  color: white !important;
+  border-radius: 1rem !important;
+}
+
+.attendance-calendar .react-calendar__tile--active:enabled:hover, 
+.attendance-calendar .react-calendar__tile--active:enabled:focus {
+  @apply bg-blue-700;
+  background: #1d4ed8 !important;
+}
+
+.dot-indicator {
+  @apply w-1.5 h-1.5 rounded-full absolute bottom-2;
+}
+
+.dot-present {
+  @apply bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)];
+}
+
+.dot-absent {
+  @apply bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)];
+}
+
 .camera-preview {
   position: relative;
   overflow: hidden;
