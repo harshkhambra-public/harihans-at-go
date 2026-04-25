@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { Map, Clock, User, ImageIcon, MapPin, Search, Filter, ArrowRight } from 'lucide-react';
+import { Map, Clock, User, ImageIcon, MapPin, Search, Filter, ArrowRight, ExternalLink } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import api from '../../lib/api';
 
 interface AttendanceLog {
   id: number;
+  userId: string;
   name: string;
   time: string;
   date: string;
@@ -14,9 +16,11 @@ interface AttendanceLog {
   lat?: number;
   lng?: number;
   security?: string;
+  remarks?: string;
 }
 
 const Logs: React.FC = () => {
+  const navigate = useNavigate();
   const [logs, setLogs] = useState<AttendanceLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -164,12 +168,21 @@ const Logs: React.FC = () => {
                     </div>
                   </td>
                   <td className="px-8 py-6 text-right">
-                    <button 
-                      onClick={() => handleUpdate(log.id, log.status, log.remarks || '')}
-                      className="text-slate-400 hover:text-blue-600 font-black text-[10px] uppercase tracking-widest underline underline-offset-4"
-                    >
-                      Sync
-                    </button>
+                    <div className="flex items-center justify-end gap-4">
+                      <button 
+                        onClick={() => navigate(`/admin/users/${log.userId || log.name}`)}
+                        className="p-2 bg-slate-50 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                        title="View Audit Node"
+                      >
+                         <ExternalLink className="w-4 h-4" />
+                      </button>
+                      <button 
+                        onClick={() => handleUpdate(log.id, log.status, log.remarks || '')}
+                        className="text-slate-400 hover:text-blue-600 font-black text-[10px] uppercase tracking-widest underline underline-offset-4"
+                      >
+                        Sync
+                      </button>
+                    </div>
                   </td>
                 </motion.tr>
               ))}

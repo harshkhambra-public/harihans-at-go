@@ -5,8 +5,10 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import api from '../../lib/api';
+import { useAuth } from '../../context/AuthContext';
 
 const Dashboard: React.FC = () => {
+  const { user } = useAuth();
   const [logs, setLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [otpEnabled, setOtpEnabled] = useState(true);
@@ -84,8 +86,11 @@ const Dashboard: React.FC = () => {
         </div>
         <div className="flex gap-3">
           <button 
+            disabled={user?.role !== 'admin'}
             onClick={toggleOtp}
             className={`flex items-center gap-3 px-6 py-3.5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm ${
+              user?.role !== 'admin' ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105 active:scale-95'
+            } ${
               otpEnabled ? 'bg-green-50 text-green-700 border-2 border-green-200' : 'bg-slate-50 text-slate-400 border-2 border-slate-200'
             }`}
           >

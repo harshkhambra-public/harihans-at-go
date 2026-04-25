@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { UserPlus, MoreVertical, Edit2, Trash2, Mail, ShieldCheck } from 'lucide-react';
+import { UserPlus, MoreVertical, Edit2, Trash2, Mail, ShieldCheck, ExternalLink } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import api from '../../lib/api';
 
 interface UserRecord {
   id: number;
@@ -14,6 +16,7 @@ interface UserRecord {
 }
 
 const Users: React.FC = () => {
+  const navigate = useNavigate();
   const [users, setUsers] = useState<UserRecord[]>([
     { id: 1, name: 'Harsh Khambra', email: 'harsh@harihans.com', role: 'Staff', joined: '2026-01-12', basePay: 20000, overtimeRate: 500, bonus: 2000 },
     { id: 2, name: 'John Doe', email: 'john@example.com', role: 'Manager', joined: '2026-02-05', basePay: 35000, overtimeRate: 800, bonus: 5000 },
@@ -118,7 +121,14 @@ const Users: React.FC = () => {
                    onClick={() => setEditingUser(user)}
                    className="flex-1 bg-slate-100 py-4 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-slate-900 hover:text-white transition-all shadow-sm"
                  >
-                   Edit Salary Node
+                   Edit Salary
+                 </button>
+                 <button 
+                   onClick={() => navigate(`/admin/users/${user.id}`)}
+                   className="px-4 bg-blue-50 text-blue-600 rounded-xl hover:bg-blue-100 transition-colors"
+                   title="View Detailed Audit"
+                 >
+                   <ExternalLink className="w-4 h-4" />
                  </button>
               </div>
             </div>

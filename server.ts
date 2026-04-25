@@ -39,18 +39,18 @@ let config = { otpEnabled: true };
 
 // API Routes
 app.get("/api/admin/config", authenticate, (req: any, res) => {
-  if (req.user.role !== 'admin') return res.status(403).json({ error: "Forbidden" });
+  if (req.user.role !== 'admin' && req.user.role !== 'manager') return res.status(403).json({ error: "Forbidden" });
   res.json(config);
 });
 
 app.post("/api/admin/config/toggle-otp", authenticate, (req: any, res) => {
-  if (req.user.role !== 'admin') return res.status(403).json({ error: "Forbidden" });
+  if (req.user.role !== 'admin') return res.status(403).json({ error: "Access Denied: Admin role required to toggle OTP infrastructure" });
   config.otpEnabled = req.body.enabled;
   res.json(config);
 });
 
 app.post("/api/admin/request-otp", authenticate, (req: any, res) => {
-  if (req.user.role !== 'admin') return res.status(403).json({ error: "Forbidden" });
+  if (req.user.role !== 'admin') return res.status(403).json({ error: "Access Denied: Admin role required for OTP request" });
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
   otpTable[req.user.email] = otp;
   console.log(`[SECURE_OTP_SERVICE] OTP for ${req.user.email}: ${otp}`);
@@ -132,18 +132,31 @@ app.patch("/api/attendance/update/:id", authenticate, async (req: any, res) => {
   if (req.user.role !== 'admin' && req.user.role !== 'manager') return res.status(403).json({ error: "Forbidden" });
   
   const { id } = req.params;
-  const { status, remarks, otp } = req.body;
+  const isSalaryChange = req.body.type === 'SALARY_CHANGE';
 
-  if (config.otpEnabled && req.user.role === 'admin' && req.body.type === 'SALARY_CHANGE') {
+  // Manager CANNOT change salary
+  if (isSalaryChange && req.user.role === 'manager') {
+    return res.status(403).json({ error: "Access Denied: Managers cannot modify salary parameters." });
+  }
+
+  // Admin salary change logic with OTP
+  if (isSalaryChange && req.user.role === 'admin' && config.otpEnabled) {
+    const { otp } = req.body;
     if (!otp || otpTable[req.user.email] !== otp) {
-      return res.status(401).json({ error: "Invalid OTP" });
+      return res.status(401).json({ error: "Invalid OTP: Authorization required for salary sync." });
     }
     delete otpTable[req.user.email];
   }
   
   const index = attendanceLogs.findIndex(l => l.id === parseInt(id));
+  
+  // If it's a manager, strip everything except status and remarks to be safe
+  const updateData = req.user.role === 'manager' 
+    ? { status: req.body.status, remarks: req.body.remarks } 
+    : req.body;
+
   if (index !== -1) {
-    attendanceLogs[index] = { ...attendanceLogs[index], ...req.body };
+    attendanceLogs[index] = { ...attendanceLogs[index], ...updateData };
     return res.json({ success: true, log: attendanceLogs[index] });
   }
   

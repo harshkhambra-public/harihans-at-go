@@ -7,11 +7,17 @@ import { motion } from 'motion/react';
 const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
   const isAdmin = user?.role === 'admin';
+  const isManager = user?.role === 'manager';
 
   const adminLinks = [
     { to: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
     { to: '/admin/logs', icon: ClipboardList, label: 'Logs' },
     { to: '/admin/users', icon: Users, label: 'Users' },
+  ];
+
+  const managerLinks = [
+    { to: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
+    { to: '/admin/logs', icon: ClipboardList, label: 'Logs' },
   ];
 
   const userLinks = [
@@ -20,7 +26,7 @@ const Navbar: React.FC = () => {
     { to: '/salary', icon: IndianRupee, label: 'Salary' },
   ];
 
-  const links = isAdmin ? adminLinks : userLinks;
+  const links = isAdmin ? adminLinks : (isManager ? managerLinks : userLinks);
 
   return (
     <>
