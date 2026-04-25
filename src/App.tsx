@@ -20,7 +20,10 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; role?: string }> = (
 
   if (loading) return <div className="flex h-screen items-center justify-center font-mono animate-pulse">LOADING_ATTENDLY_...</div>;
   if (!user) return <Navigate to="/login" />;
-  if (role && user.role !== role) return <Navigate to={user.role === 'admin' ? '/admin' : '/attendance'} />;
+  if (role && user.role !== role) {
+    if (role === 'admin' && user.role === 'manager') return <>{children}</>; // Manager can access some admin routes
+    return <Navigate to={user.role === 'admin' || user.role === 'manager' ? '/admin' : '/attendance'} />;
+  }
 
   return <>{children}</>;
 };
@@ -35,7 +38,7 @@ function AppContent() {
         <Routes>
           <Route path="/login" element={<Login />} />
           
-          {/* Admin Routes */}
+          {/* Admin & Manager Routes */}
           <Route path="/admin" element={<ProtectedRoute role="admin"><Dashboard /></ProtectedRoute>} />
           <Route path="/admin/logs" element={<ProtectedRoute role="admin"><Logs /></ProtectedRoute>} />
           <Route path="/admin/users" element={<ProtectedRoute role="admin"><Users /></ProtectedRoute>} />
@@ -46,7 +49,7 @@ function AppContent() {
           <Route path="/salary" element={<ProtectedRoute role="user"><Salary /></ProtectedRoute>} />
           
           {/* Redirects */}
-          <Route path="/" element={<Navigate to={user ? (user.role === 'admin' ? '/admin' : '/attendance') : '/login'} />} />
+          <Route path="/" element={<Navigate to={user ? (user.role === 'admin' || user.role === 'manager' ? '/admin' : '/attendance') : '/login'} />} />
         </Routes>
       </main>
     </div>

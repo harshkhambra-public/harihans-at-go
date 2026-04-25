@@ -96,15 +96,27 @@ const Login: React.FC = () => {
           </form>
 
           <footer className="mt-12 pt-8 border-t border-slate-50">
-            <div className="flex flex-col gap-3 text-[10px] text-slate-400 font-bold uppercase tracking-widest bg-slate-50/50 p-5 rounded-2xl border border-slate-100">
-               <div className="flex justify-between items-center">
-                  <span>Environment</span>
-                  <span className="text-blue-600">PRODUCTION_STABLE</span>
-               </div>
-               <div className="flex justify-between items-center">
-                  <span>Auth Method</span>
-                  <span>JWT_SECURE</span>
-               </div>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                 <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                    <p className="text-[7px] text-slate-400 font-black uppercase mb-1">Admin Demo</p>
+                    <p className="text-[9px] font-black text-slate-600 truncate">admin@attendly.com</p>
+                 </div>
+                 <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                    <p className="text-[7px] text-slate-400 font-black uppercase mb-1">Manager Demo</p>
+                    <p className="text-[9px] font-black text-slate-600 truncate">manager@attendly.com</p>
+                 </div>
+              </div>
+              <div className="flex flex-col gap-3 text-[10px] text-slate-400 font-bold uppercase tracking-widest bg-slate-50/50 p-5 rounded-2xl border border-slate-100">
+                 <div className="flex justify-between items-center">
+                    <span>Environment</span>
+                    <span className="text-blue-600">PRODUCTION_STABLE</span>
+                 </div>
+                 <div className="flex justify-between items-center">
+                    <span>Auth Method</span>
+                    <span>JWT_SECURE</span>
+                 </div>
+              </div>
             </div>
           </footer>
         </div>

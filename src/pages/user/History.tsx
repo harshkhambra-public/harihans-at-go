@@ -12,24 +12,15 @@ const History: React.FC = () => {
 
   useEffect(() => {
     const localHistory = JSON.parse(localStorage.getItem('attendance_history') || '[]');
-    // Seed with initial mock data if empty
-    if (localHistory.length === 0) {
-      const initialMock = [
-        { id: 1, date: '2026-04-25', time: '09:12 AM', type: 'IN', status: 'On-Time', location: 'Branch Office - Panipat', selfie: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400', lat: 29.3820, lng: 76.8291 },
-        { id: 2, date: '2026-04-22', time: '09:12 AM', type: 'IN', status: 'On-Time', location: 'Corporate HQs - Entrance', selfie: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400', lat: 28.6139, lng: 77.2090 },
-      ];
-      setHistory(initialMock);
-      localStorage.setItem('attendance_history', JSON.stringify(initialMock));
-    } else {
-      setHistory(localHistory);
-    }
+    setHistory(localHistory);
   }, []);
 
   const getDayStatus = (d: Date) => {
     if (d > new Date()) return null;
     const dayRecords = history.filter(h => isSameDay(parseISO(h.date), d));
     if (dayRecords.length > 0) {
-      return dayRecords.some(r => r.status === 'Late') ? 'Late' : 'On-Time';
+      // Logic: If any record for the day is On-Time or Full Day, consider it a verified 'Present' state for the calendar dot
+      return dayRecords.some(r => r.status === 'On-Time' || r.status === 'Full Day') ? 'On-Time' : 'Late';
     }
     if (d.getDay() === 0) return 'Holiday';
     return 'Absent';
@@ -47,7 +38,7 @@ const History: React.FC = () => {
   const selectedRecords = history.filter(h => isSameDay(parseISO(h.date), selectedDate));
 
   return (
-    <div className="p-8 max-w-lg mx-auto space-y-10 pb-32">
+    <div className="p-8 max-w-lg mx-auto space-y-10 pb-40">
       <div className="flex items-center justify-between border-b border-slate-200 pb-8">
         <div>
           <h3 className="text-[10px] text-slate-400 uppercase tracking-[0.2em] font-black mb-2">Biometric Audit</h3>
@@ -127,11 +118,23 @@ const History: React.FC = () => {
                             <span className={`text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${record.type === 'IN' ? 'bg-blue-600 text-white' : 'bg-slate-900 text-white'}`}>
                               {record.type === 'IN' ? 'PUNCH_IN' : 'PUNCH_OUT'}
                             </span>
-                            <span className={`text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border ${record.status === 'On-Time' ? 'border-green-100 text-green-700 bg-green-50' : 'border-amber-100 text-amber-700 bg-amber-50'}`}>
+                            <span className={`text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border ${
+                              record.status === 'On-Time' || record.status === 'Full Day' ? 'border-green-100 text-green-700 bg-green-50' : 
+                              record.status === 'Late' || record.status === 'Half Day' ? 'border-amber-100 text-amber-700 bg-amber-50' :
+                              'border-red-100 text-red-700 bg-red-50'
+                            }`}>
                               {record.status}
                             </span>
+                            {record.security === 'LOCAL_BYPASS_DETECTED' && (
+                              <span className="text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-red-600 text-white animate-pulse">
+                                SECURITY_ALERT
+                              </span>
+                            )}
                           </div>
                           <p className="text-3xl font-black text-slate-800 tracking-tight">{record.time}</p>
+                          {record.remarks && (
+                            <p className="text-[10px] text-slate-400 font-bold italic mt-2">"{record.remarks}"</p>
+                          )}
                         </div>
                       </div>
                       
@@ -205,12 +208,12 @@ const History: React.FC = () => {
                   </div>
                 </div>
                 
-                <div className={`px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest border shrink-0 ${
-                  record.status === 'On-Time' 
-                    ? 'bg-green-50 text-green-600 border-green-100' 
-                    : 'bg-amber-50 text-amber-600 border-amber-100 italic'
+                <div className={`px-2.5 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest border shrink-0 min-w-[70px] text-center ${
+                  record.status === 'On-Time' || record.status === 'Full Day'
+                    ? 'bg-green-50 text-green-600 border-green-200 shadow-sm' 
+                    : 'bg-amber-50 text-amber-600 border-amber-200 shadow-sm'
                 }`}>
-                  {record.status === 'On-Time' ? 'VERIFIED' : 'SYNC_OK'}
+                  {record.status === 'On-Time' || record.status === 'Full Day' ? 'VERIFIED' : record.status.toUpperCase()}
                 </div>
               </motion.div>
             ))}

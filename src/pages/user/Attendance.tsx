@@ -38,14 +38,16 @@ const Attendance: React.FC = () => {
         const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         setLocation(coords);
         try {
-           const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.lat}&lon=${coords.lng}&zoom=18&addressdetails=1`);
+           const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.lat}&lon=${coords.lng}&zoom=18&addressdetails=1`, {
+              signal: AbortSignal.timeout(10000) // 10 second timeout for mobile network stability
+           });
            const data = await res.json();
            const addr = data.address;
-           const area = addr.neighbourhood || addr.suburb || addr.subdistrict || addr.road || 'Sector Node';
-           const city = addr.city || addr.town || addr.village || 'Core Region';
+           const area = addr.neighbourhood || addr.suburb || addr.subdistrict || addr.road || addr.village || 'Sector Node';
+           const city = addr.city || addr.town || addr.county || 'Core Region';
            setLocationName(`${area}, ${city}`);
         } catch (e) {
-           setLocationName('Local Sector 42, Terminal 2'); // Fallback
+           setLocationName('Local Node Detected'); 
         }
       },
       (err) => {
@@ -53,7 +55,7 @@ const Attendance: React.FC = () => {
         setStep('ERROR');
         setErrorMessage('Location permission denied. GPS is required for verification.');
       },
-      { enableHighAccuracy: true }
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
     );
   };
 
@@ -210,6 +212,15 @@ const Attendance: React.FC = () => {
         } else {
           attendanceStatus = 'Half Day';
         }
+      } else {
+        // Punch OUT logic as requested
+        if (currentHour < 14) {
+          attendanceStatus = 'Early Exit';
+        } else if (currentHour < 18) {
+          attendanceStatus = 'Half Day';
+        } else {
+          attendanceStatus = 'Full Day';
+        }
       }
 
       const newRecord = {
@@ -221,7 +232,8 @@ const Attendance: React.FC = () => {
         location: locationName || 'Unknown Site',
         selfie: photoData,
         lat: location.lat,
-        lng: location.lng
+        lng: location.lng,
+        security: Intl.DateTimeFormat().resolvedOptions().timeZone !== 'Asia/Kolkata' ? 'LOCAL_BYPASS_DETECTED' : 'TRUSTED'
       };
 
       // Persistence
@@ -430,19 +442,45 @@ const Attendance: React.FC = () => {
             key="success"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="flex-1 flex flex-col justify-center text-center"
+            className="flex-1 flex flex-col justify-center text-center py-10"
           >
-            <div className="w-32 h-32 bg-green-50 text-green-600 rounded-[3rem] border border-green-100 flex items-center justify-center mx-auto mb-10 shadow-sm animate-bounce-slow">
-               <CheckCircle2 className="w-12 h-12" />
+            <div className="relative mx-auto mb-12">
+              <div className="w-24 h-24 bg-green-500 text-white rounded-[2.5rem] flex items-center justify-center mx-auto shadow-xl shadow-green-500/20 relative z-10">
+                 <CheckCircle2 className="w-10 h-10" />
+              </div>
+              <div className="absolute inset-0 bg-green-500 rounded-[2.5rem] animate-ping opacity-20"></div>
             </div>
-            <h2 className="text-3xl font-bold tracking-tight text-slate-800 mb-4">Verified</h2>
-            <p className="text-slate-500 px-6 leading-relaxed mb-12">Your attendance log has been successfully signed and synced to the secure database.</p>
-            <button
+            
+            <h2 className="text-3xl font-black tracking-tight text-slate-800 mb-2">Verified</h2>
+            <div className="flex items-center justify-center gap-2 mb-6">
+              <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-slate-200">
+                {punchType === 'IN' ? 'PUNCH_IN' : 'PUNCH_OUT'}
+              </span>
+              <span className="px-3 py-1 bg-green-50 text-green-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-green-200">
+                Success
+              </span>
+            </div>
+
+            <div className="bg-slate-50 border border-slate-100 rounded-[2rem] p-6 mb-12">
+               <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] mb-3">Submission Node Verified</p>
+               <div className="flex items-center gap-4 text-left">
+                  <div className="w-12 h-12 rounded-xl bg-slate-200 overflow-hidden ring-2 ring-white">
+                     <img src={photo || ''} alt="Verified Selfie" className="w-full h-full object-cover" />
+                  </div>
+                  <div className="flex-1">
+                     <p className="text-sm font-black text-slate-800">{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                     <p className="text-[10px] text-slate-400 font-bold uppercase truncate max-w-[180px]">{locationName}</p>
+                  </div>
+               </div>
+            </div>
+
+            <motion.button
+               whileTap={{ scale: 0.98 }}
                onClick={() => setStep('IDLE')}
-               className="w-full bg-slate-100 text-slate-700 py-5 rounded-full font-bold uppercase tracking-widest hover:bg-slate-200 transition-all text-xs"
+               className="w-full bg-slate-900 text-white py-6 rounded-[2rem] font-black uppercase tracking-[0.2em] shadow-xl shadow-slate-900/10 transition-all text-xs"
             >
                Finish Session
-            </button>
+            </motion.button>
           </motion.div>
         )}
 
@@ -468,6 +506,11 @@ const Attendance: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
+      
+      <div className="mt-auto pt-10 text-center border-t border-slate-50 opacity-40">
+         <p className="text-[7px] font-black text-slate-400 uppercase tracking-[0.3em] mb-1">Managed for Harihans Pvt Ltd</p>
+         <p className="text-[9px] font-bold text-slate-500">Developed by <span className="text-slate-700">Harsh Khambra</span></p>
+      </div>
     </div>
   );
 };

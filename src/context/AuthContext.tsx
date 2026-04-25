@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 interface User {
   email: string;
-  role: 'admin' | 'user';
+  role: 'admin' | 'user' | 'manager';
   name: string;
   userId?: string;
 }
