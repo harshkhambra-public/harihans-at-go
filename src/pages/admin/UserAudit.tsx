@@ -99,8 +99,8 @@ const UserAudit: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-7 gap-4">
-            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => (
-              <div key={d} className="text-center text-[10px] font-black text-slate-300 uppercase tracking-widest mb-4">{d}</div>
+            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, idx) => (
+              <div key={`${d}-${idx}`} className="text-center text-[10px] font-black text-slate-300 uppercase tracking-widest mb-4">{d}</div>
             ))}
             
             {Array.from({ length: startDayOfMonth(currentMonth) }).map((_, i) => (

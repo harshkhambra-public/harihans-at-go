@@ -20,7 +20,8 @@ const Login: React.FC = () => {
     try {
       const response = await api.post('/auth/login', { email, password });
       login(response.data.token, response.data.user);
-      navigate(response.data.user.role === 'admin' ? '/admin' : '/attendance');
+      const isPrivileged = response.data.user.role === 'admin' || response.data.user.role === 'manager';
+      navigate(isPrivileged ? '/admin' : '/attendance');
     } catch (err: any) {
       setError(err.response?.data?.error || 'Login failed. Please try again.');
     } finally {
